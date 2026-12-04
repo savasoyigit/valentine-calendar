@@ -2357,8 +2357,9 @@ def manifest():
         "name": "Aşkımız", "short_name": "Aşkımız", "start_url": "/", "display": "standalone",
         "background_color": "#1a0f15", "theme_color": "#1a0f15",
         "icons": [
-            {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-            {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+            # Sürüm parametresi dönem değişince manifesti değiştirir; Android ikonu yeniler.
+            {"src": f"/icons/icon-192.png?v={'xmas' if is_christmas() else '1'}", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+            {"src": f"/icons/icon-512.png?v={'xmas' if is_christmas() else '1'}", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
             {"src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
         ]})
 
@@ -2371,11 +2372,31 @@ def icon():
     return FileResponse(HERE / "icons" / "icon.svg", media_type="image/svg+xml")
 
 
+def is_christmas(today=None):
+    """Noel dönemi: 1 Aralık - 14 Ocak (15 Ocak'ta normale döner)."""
+    today = today or date.today()
+    return today.month == 12 or (today.month == 1 and today.day < 15)
+
+
+XMAS_ICON_FILES = {"icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-64.png", "heart-santa.png", "ares.svg"}
+
+
 @app.get("/icons/{name}")
 def icons(name: str):
+    # Noel döneminde ana ekran ikonları ve Ares otomatik olarak Noel sürümüyle sunulur.
+    if is_christmas() and name in XMAS_ICON_FILES:
+        return FileResponse(HERE / "icons" / "xmas" / name, headers={"Cache-Control": "public, max-age=3600"})
     if name not in ICON_FILES:
         raise HTTPException(404)
-    return FileResponse(HERE / "icons" / name, headers={"Cache-Control": "public, max-age=604800"})
+    return FileResponse(HERE / "icons" / name, headers={"Cache-Control": "public, max-age=3600"})
+
+
+@app.get("/icons/xmas/{name}")
+def xmas_icons(name: str):
+    """Noel görselleri; arayüz Noel modundayken doğrudan bunları kullanır."""
+    if name not in XMAS_ICON_FILES:
+        raise HTTPException(404)
+    return FileResponse(HERE / "icons" / "xmas" / name, headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/profile-images/{filename}")

@@ -135,7 +135,7 @@ def test_features_work_on_fresh_database(env, post_url, body, get_url):
 
 def test_static_assets(env):
     c = env["client"]
-    assert c.get("/manifest.json").json()["icons"][0]["src"] == "/icons/icon-192.png"
+    assert c.get("/manifest.json").json()["icons"][0]["src"].startswith("/icons/icon-192.png?v=")
     assert c.get("/icons/icon-192.png").headers["content-type"] == "image/png"
     assert c.get("/icons/../core.py").status_code == 404
     assert c.get("/profile-images/ada.png").status_code == 200
@@ -621,3 +621,25 @@ def test_request_body_size_is_limited(env):
     assert c.post("/api/capsules", json={"body": "ş" * 20000, "open_at": "2099-01-01T00:00:00Z"}).status_code == 200
     # Büyük gövde bekleyen uçlar daha yüksek sınıra sahip
     assert c.post("/api/settings/photo", json={"photo": tiny_png()}).status_code == 200
+
+
+def test_christmas_season_and_icons(env):
+    from datetime import date as d
+    core = sys.modules["core"]
+    assert core.is_christmas(d(2026, 12, 1)) and core.is_christmas(d(2027, 1, 14))
+    assert not core.is_christmas(d(2027, 1, 15)) and not core.is_christmas(d(2026, 11, 30))
+    c = env["client"]
+    for name in ("heart-santa.png", "ares.svg", "apple-touch-icon.png"):
+        assert c.get(f"/icons/xmas/{name}").status_code == 200
+    assert c.get("/icons/xmas/..%2Fcore.py").status_code == 404
+    original = core.is_christmas
+    try:
+        core.is_christmas = lambda today=None: True
+        xmas_icon = c.get("/icons/apple-touch-icon.png").content
+        assert "v=xmas" in c.get("/manifest.json").json()["icons"][0]["src"]
+        core.is_christmas = lambda today=None: False
+        normal_icon = c.get("/icons/apple-touch-icon.png").content
+        assert xmas_icon != normal_icon
+        assert "v=1" in c.get("/manifest.json").json()["icons"][0]["src"]
+    finally:
+        core.is_christmas = original
