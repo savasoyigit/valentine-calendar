@@ -6956,7 +6956,7 @@ async function loadTogetherHome(){
       html=`<span class="xb-num">${left}</span><h2>${xmasDay?'🎅 Mutlu Noeller!':'🎄 Yeni yıla '+left+' gün kaldı'}</h2>
         <p>${xmasDay?'Yeni yıla '+left+' gün kaldı. Sıcak bir kakao, battaniye ve sevdiğin insan ☕':'Sıcak bir kakao, battaniye ve sevdiğin insan ☕'}</p>`;
     }else{
-      html=`<h2>🎆 Mutlu yıllar! ${y}</h2><p>Yeni yılın ilk günleri ikiniz için güzel geçsin ✨</p>`;
+      html=`<h2>🎆 Mutlu yıllar! ${y}</h2><p>Yeni yılın ilk günleri bizim için güzel geçsin ✨</p>`;
       if(m===0&&d===1&&typeof onceKey==='function'&&onceKey('cel-newyear-'+y)&&typeof celebrate==='function')
         setTimeout(()=>celebrate('🎆 Mutlu yıllar! '+y),700);
     }
