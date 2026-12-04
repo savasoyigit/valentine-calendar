@@ -623,23 +623,43 @@ def test_request_body_size_is_limited(env):
     assert c.post("/api/settings/photo", json={"photo": tiny_png()}).status_code == 200
 
 
-def test_christmas_season_and_icons(env):
+def test_special_day_themes_and_icons(env):
     from datetime import date as d
     core = sys.modules["core"]
-    assert core.is_christmas(d(2026, 12, 1)) and core.is_christmas(d(2027, 1, 14))
-    assert not core.is_christmas(d(2027, 1, 15)) and not core.is_christmas(d(2026, 11, 30))
-    c = env["client"]
-    for name in ("heart-santa.png", "ares.svg", "apple-touch-icon.png"):
-        assert c.get(f"/icons/xmas/{name}").status_code == 200
-    assert c.get("/icons/xmas/..%2Fcore.py").status_code == 404
-    original = core.is_christmas
+    saved = core.RELATIONSHIP_START
     try:
-        core.is_christmas = lambda today=None: True
-        xmas_icon = c.get("/icons/apple-touch-icon.png").content
-        assert "v=xmas" in c.get("/manifest.json").json()["icons"][0]["src"]
-        core.is_christmas = lambda today=None: False
-        normal_icon = c.get("/icons/apple-touch-icon.png").content
-        assert xmas_icon != normal_icon
-        assert "v=1" in c.get("/manifest.json").json()["icons"][0]["src"]
+        core.RELATIONSHIP_START = "2022-11-22"
+        cases = {
+            d(2026, 12, 1): "christmas", d(2027, 1, 14): "christmas", d(2027, 1, 15): None,
+            d(2026, 10, 23): None, d(2026, 10, 24): "halloween", d(2026, 10, 31): "halloween", d(2026, 11, 1): None,
+            d(2027, 2, 6): None, d(2027, 2, 7): "valentine", d(2027, 2, 14): "valentine", d(2027, 2, 15): None,
+            d(2026, 11, 22): "anniversary", d(2022, 11, 22): None,
+        }
+        for day, theme in cases.items():
+            assert core.current_theme(day) == theme, (day, theme)
+        core.RELATIONSHIP_START = "2023-02-14"          # yıldönümü diğer temalardan önceliklidir
+        assert core.current_theme(d(2027, 2, 14)) == "anniversary"
     finally:
-        core.is_christmas = original
+        core.RELATIONSHIP_START = saved
+
+    c = env["client"]
+    for theme, name in (("christmas", "heart-santa.png"), ("halloween", "witch.svg"), ("halloween", "logo.png"),
+                        ("valentine", "hearts.svg"), ("anniversary", "icon-512.png")):
+        assert c.get(f"/icons/theme/{theme}/{name}").status_code == 200
+    assert c.get("/icons/xmas/heart-santa.png").status_code == 200       # eski adres çalışmaya devam eder
+    for bad in ("/icons/theme/../core.py", "/icons/theme/halloween/..%2F..%2Fcore.py", "/icons/theme/yok/icon.svg",
+                "/icons/theme/halloween/icon.SVG"):
+        assert c.get(bad).status_code == 404
+
+    original = core.current_theme
+    try:
+        seen = {}
+        for theme in ("halloween", "valentine", None):
+            core.current_theme = lambda today=None, t=theme: t
+            seen[theme] = c.get("/icons/apple-touch-icon.png").content
+            assert f"v={theme or '1'}" in c.get("/manifest.json").json()["icons"][0]["src"]
+            page = c.get("/").text
+            assert (f'data-theme="{theme}"' in page) == bool(theme)
+        assert len(set(seen.values())) == 3                               # her temanın ikonu farklı
+    finally:
+        core.current_theme = original

@@ -19,6 +19,7 @@ Buluşma planlarını öner, karşı taraf tek tıkla kabul etsin ya da başka g
 - ✉️ **Mektuplar:** Seçtiğin anda açılan zaman kapsülü mektuplar.
 - 🎉 **Özel günler, anılar ve sayaç:** Yıldönümlerini kutlar. Anılara [Immich](https://immich.app) fotoğrafları eklenebilir.
 - 🌙 **Kendi alanım:** Tek dokunuşla bildirimleri sessize al, karşı taraf görsün.
+- 🎃 **Özel gün temaları:** Cadılar Bayramı (24–31 Ekim), Sevgililer Günü (7–14 Şubat), yıldönümünüz ve Noel (1 Aralık – 14 Ocak) geldiğinde site ve ana ekran ikonu kendiliğinden değişir, gün geçince eski haline döner.
 - 🔔 **Bildirimler:** Telefona uygulama gibi kurulur (PWA). Anlık bildirim ve e-posta gönderir.
 
 > **English:** Self-hosted shared calendar for couples. Run `docker compose up -d`, open it in your browser and follow the setup wizard. The setup code is printed in the server log. The UI is in Turkish.

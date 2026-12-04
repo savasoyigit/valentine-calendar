@@ -2358,13 +2358,12 @@ def manifest():
         "background_color": "#1a0f15", "theme_color": "#1a0f15",
         "icons": [
             # Sürüm parametresi dönem değişince manifesti değiştirir; Android ikonu yeniler.
-            {"src": f"/icons/icon-192.png?v={'xmas' if is_christmas() else '1'}", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-            {"src": f"/icons/icon-512.png?v={'xmas' if is_christmas() else '1'}", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
-            {"src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+            {"src": f"/icons/icon-192.png?v={current_theme() or '1'}", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+            {"src": f"/icons/icon-512.png?v={current_theme() or '1'}", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
         ]})
 
 
-ICON_FILES = {"icon.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "ares.svg"}
+ICON_FILES = {"icon.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-64.png", "logo.png", "ares.svg"}
 
 
 @app.get("/icon.svg")
@@ -2372,31 +2371,69 @@ def icon():
     return FileResponse(HERE / "icons" / "icon.svg", media_type="image/svg+xml")
 
 
-def is_christmas(today=None):
-    """Noel dönemi: 1 Aralık - 14 Ocak (15 Ocak'ta normale döner)."""
+THEMES = ("anniversary", "valentine", "halloween", "christmas")
+THEME_DIR = HERE / "icons" / "themes"
+HOME_ICONS = {"icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-64.png"}
+THEME_FILE_RE = re.compile(r"^[a-z0-9-]+\.(png|svg)$")
+
+
+def current_theme(today=None):
+    """Bugünün özel gün teması (yoksa None). Öncelik: yıldönümü > Sevgililer Günü >
+    Cadılar Bayramı > Noel.
+      - Yıldönümü: Ayarlar'daki başlangıç tarihinin yıl dönümü (o gün)
+      - Sevgililer Günü: 7-14 Şubat
+      - Cadılar Bayramı: 24-31 Ekim
+      - Noel: 1 Aralık - 14 Ocak (15 Ocak'ta normale döner)"""
     today = today or date.today()
-    return today.month == 12 or (today.month == 1 and today.day < 15)
+    try:
+        start = date.fromisoformat(RELATIONSHIP_START) if RELATIONSHIP_START else None
+    except ValueError:
+        start = None
+    if start and today.year > start.year and (today.month, today.day) == (start.month, start.day):
+        return "anniversary"
+    if today.month == 2 and 7 <= today.day <= 14:
+        return "valentine"
+    if today.month == 10 and today.day >= 24:
+        return "halloween"
+    if today.month == 12 or (today.month == 1 and today.day < 15):
+        return "christmas"
+    return None
 
 
-XMAS_ICON_FILES = {"icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-64.png", "heart-santa.png", "ares.svg"}
+def is_christmas(today=None):
+    return current_theme(today) == "christmas"
+
+
+def theme_file(theme, name):
+    if theme not in THEMES or not THEME_FILE_RE.match(name):
+        raise HTTPException(404)
+    path = THEME_DIR / theme / name
+    if not path.is_file():
+        raise HTTPException(404)
+    return path
 
 
 @app.get("/icons/{name}")
 def icons(name: str):
-    # Noel döneminde ana ekran ikonları ve Ares otomatik olarak Noel sürümüyle sunulur.
-    if is_christmas() and name in XMAS_ICON_FILES:
-        return FileResponse(HERE / "icons" / "xmas" / name, headers={"Cache-Control": "public, max-age=3600"})
+    # Özel günlerde ana ekran ikonları o günün temasıyla sunulur.
+    theme = current_theme()
+    if theme and name in HOME_ICONS and (THEME_DIR / theme / name).is_file():
+        return FileResponse(THEME_DIR / theme / name, headers={"Cache-Control": "public, max-age=3600"})
     if name not in ICON_FILES:
         raise HTTPException(404)
     return FileResponse(HERE / "icons" / name, headers={"Cache-Control": "public, max-age=3600"})
 
 
+@app.get("/icons/theme/{theme}/{name}")
+def themed_icons(theme: str, name: str):
+    """Tema görselleri (logo, süsler, uçan figürler); arayüz doğrudan bunları kullanır."""
+    return FileResponse(theme_file(theme, name), headers={"Cache-Control": "public, max-age=86400"})
+
+
 @app.get("/icons/xmas/{name}")
 def xmas_icons(name: str):
-    """Noel görselleri; arayüz Noel modundayken doğrudan bunları kullanır."""
-    if name not in XMAS_ICON_FILES:
-        raise HTTPException(404)
-    return FileResponse(HERE / "icons" / "xmas" / name, headers={"Cache-Control": "public, max-age=86400"})
+    """Eski adres; önbellekte kalmış sayfalar için."""
+    return FileResponse(theme_file("christmas", name), headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/profile-images/{filename}")
@@ -2419,10 +2456,22 @@ def profile_image(filename: str, r: Request):
     return FileResponse(image_path, media_type="image/png", headers={"Cache-Control": "no-cache, no-store, must-revalidate"})
 
 
+_index_cache = {"mtime": None, "html": ""}
+
+
 @app.get("/")
 def index():
-    # Her açılışta ETag ile yeniden doğrulansın: arayüz güncellemesi telefonlara gecikmeden ulaşır
-    return FileResponse(HERE / "index.html", headers={"Cache-Control": "no-cache"})
+    """Sayfayı bugünün temasıyla sunar (<html data-theme="...">); tema sayfa
+    çizilmeden önce belli olur. Her açılışta yeniden doğrulanır (no-cache)."""
+    path = HERE / "index.html"
+    mtime = path.stat().st_mtime
+    if _index_cache["mtime"] != mtime:
+        _index_cache.update(mtime=mtime, html=path.read_text(encoding="utf-8"))
+    html_text = _index_cache["html"]
+    theme = current_theme()
+    if theme:
+        html_text = html_text.replace('<html lang="tr">', f'<html lang="tr" data-theme="{theme}">', 1)
+    return HTMLResponse(html_text, headers={"Cache-Control": "no-cache"})
 
 
 # ---------- ayarlar ----------
