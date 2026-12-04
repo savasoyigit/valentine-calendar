@@ -258,9 +258,10 @@ button{cursor:pointer}
 /* ================= Noel modu (html.xmas) ================= */
 html.xmas{background:var(--bg)}
 html.xmas body{background:transparent}
-#snow-canvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
+#snow-canvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:30;pointer-events:none}
 html.xmas .snowy{position:relative}
-.snowcap{position:absolute;left:12px;right:12px;top:-9px;height:21px;z-index:4;pointer-events:none;background-repeat:no-repeat;background-size:100% 100%;filter:drop-shadow(0 2px 2px rgba(20,0,10,.22))}
+.quick-grid .snowcap{left:8px;right:8px;top:-8px;height:18px}
+.snowcap{position:absolute;left:12px;right:12px;top:-11px;height:26px;z-index:4;pointer-events:none;background-repeat:no-repeat;background-size:100% 100%;filter:drop-shadow(0 2px 2px rgba(20,0,10,.22))}
 html.xmas .empty.ares::before{background-image:url(/icons/xmas/ares.svg);height:118px}
 html.xmas .brand-heart .brand-santa{display:block;width:44px;height:44px;margin:-8px -4px -6px -6px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
 .xmas-lights{position:absolute;left:22px;right:22px;bottom:-9px;height:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
@@ -6826,7 +6827,7 @@ async function loadTogetherHome(){
   function newFlake(anywhere){
     const r=Math.random()*2.3+0.7;
     return {x:Math.random()*W,y:anywhere?Math.random()*H:-6,r,v:(r*0.22+0.25)*(0.8+Math.random()*0.4),
-            p:Math.random()*Math.PI*2,o:Math.random()*0.45+0.4};
+            p:Math.random()*Math.PI*2,o:Math.random()*0.35+0.25};
   }
   function resize(){
     if(!canvas) return;
@@ -6834,12 +6835,13 @@ async function loadTogetherHome(){
     W=innerWidth;H=innerHeight;
     canvas.width=W*dpr;canvas.height=H*dpr;
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    const n=Math.round(Math.min(110,Math.max(30,W*H/12000)));
+    const n=Math.round(Math.min(70,Math.max(24,W*H/16000)));
     flakes=Array.from({length:n},()=>newFlake(true));
   }
   function frame(t){
     const dt=Math.min(50,t-(last||t))/16.7; last=t;
     ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#fff';   // canvas boyutu değişince renk sıfırlanır; her karede ayarla
     for(const f of flakes){
       f.p+=0.012*dt; f.y+=f.v*dt; f.x+=Math.sin(f.p)*0.35*dt;
       if(f.y>H+6||f.x<-10||f.x>W+10) Object.assign(f,newFlake(false));
@@ -6867,31 +6869,52 @@ async function loadTogetherHome(){
   };
 
   /* ---- Panellerin üstünde kar birikintisi ---- */
-  function snowSvg(seed){
+  function snowSvg(seed,width){
     let s=seed||1; const rnd=()=>{ s=(s*9301+49297)%233280; return s/233280; };
-    const n=10,top=[],bot=[];
+    const Wd=Math.max(80,Math.round(width||340)), Hd=26, n=Math.max(3,Math.round(Wd/34));
+    const top=[],bot=[];
     for(let i=0;i<=n;i++){
-      const x=i*200/n, edge=i===0||i===n;
-      top.push([x,edge?12:2.5+rnd()*5.5]);
-      bot.push([x,edge?12:12.5+rnd()*3.5+(rnd()<.22?3.5:0)]);
+      const x=i*Wd/n, edge=i===0||i===n;
+      top.push([x,edge?13:1.5+rnd()*7]);
+      bot.push([x,edge?13:14+rnd()*3]);
     }
     let d=`M${top[0][0]} ${top[0][1]}`;
-    for(let i=1;i<top.length;i++){ const [x0,y0]=top[i-1],[x1,y1]=top[i]; d+=` Q${((x0+x1)/2).toFixed(1)} ${(Math.min(y0,y1)-2.4).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`; }
-    for(let i=bot.length-1;i>0;i--){ const [x0,y0]=bot[i],[x1,y1]=bot[i-1]; d+=` Q${((x0+x1)/2).toFixed(1)} ${(Math.max(y0,y1)+1.6).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`; }
-    const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 21' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffffff'/><stop offset='1' stop-color='#dfe8f7'/></linearGradient></defs><path d='${d}Z' fill='url(#g)'/></svg>`;
+    for(let i=1;i<top.length;i++){ const [x0,y0]=top[i-1],[x1,y1]=top[i]; d+=` Q${((x0+x1)/2).toFixed(1)} ${(Math.min(y0,y1)-4).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`; }
+    for(let i=bot.length-1;i>0;i--){ const [x0,y0]=bot[i],[x1,y1]=bot[i-1]; d+=` Q${((x0+x1)/2).toFixed(1)} ${(Math.max(y0,y1)+2.5).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`; }
+    // kenardan sarkan birkaç kar damlası
+    let drips='';
+    const k=Math.max(1,Math.round(Wd/90));
+    for(let j=0;j<k;j++){
+      const x=(0.15+0.7*rnd())*Wd, r=2.2+rnd()*1.8, len=3+rnd()*5;
+      drips+=`<path d='M${(x-r).toFixed(1)} 15 Q${x.toFixed(1)} ${(15+len*2).toFixed(1)} ${(x+r).toFixed(1)} 15Z' fill='url(#g)'/>`;
+    }
+    const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${Wd} ${Hd}' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffffff'/><stop offset='.65' stop-color='#f2f6fd'/><stop offset='1' stop-color='#cfdcf0'/></linearGradient></defs><path d='${d}Z' fill='url(#g)'/>${drips}<path d='${d.split(' Q').slice(0,n+1).join(' Q')}' fill='none' stroke='#ffffff' stroke-width='1.2' opacity='.9'/></svg>`;
     return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
   }
-  const SNOWY='.top, .hero, .love-counter, .pending-plans, .letters-home, .space-card, .xmas-banner, section.card, .quick-grid button:nth-child(odd)';
+  const SNOWY='.top, .hero, .love-counter, .pending-plans, .letters-home, .space-card, .xmas-banner, section.card, .quick-grid button';
   function addSnowcaps(){
     document.querySelectorAll(SNOWY).forEach((el,i)=>{
       if(el.querySelector(':scope > .snowcap')) return;
       el.classList.add('snowy');
       const cap=document.createElement('span');
       cap.className='snowcap'; cap.setAttribute('aria-hidden','true');
-      cap.style.backgroundImage=snowSvg(i*7+3);
+      cap.dataset.seed=i*7+3;
+      paintCap(cap,el);
       el.prepend(cap);
+      if(capObserver) capObserver.observe(el);
     });
   }
+  // Gizli sekmedeki paneller açılınca ya da ekran dönünce şekli gerçek genişlikte yeniden çiz
+  function paintCap(cap,el){
+    const w=Math.round(el.getBoundingClientRect().width);
+    if(w<40){ cap.dataset.w='0'; cap.style.backgroundImage=snowSvg(+cap.dataset.seed,320); return; }
+    if(Math.abs(w-(+cap.dataset.w||0))<24) return;
+    cap.dataset.w=w;
+    cap.style.backgroundImage=snowSvg(+cap.dataset.seed,w-(el.matches('.quick-grid button')?16:24));
+  }
+  const capObserver='ResizeObserver' in window?new ResizeObserver(entries=>{
+    for(const e of entries){ const cap=e.target.querySelector(':scope > .snowcap'); if(cap) paintCap(cap,e.target); }
+  }):null;
 
   /* ---- Üst çubukta yılbaşı ışıkları ve şapkalı kalp ---- */
   function decorateHeader(){
