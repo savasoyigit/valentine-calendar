@@ -16,7 +16,7 @@
 </script>
 <meta name="color-scheme" content="dark">
 <link rel="manifest" href="/manifest.json">
-<link rel="icon" href="/icon.svg">
+<link rel="icon" href="/icons/favicon-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1963,7 +1963,7 @@ button,[role="button"],.tabs button{touch-action:manipulation;-webkit-user-selec
       <span></span><span></span><span></span>
     </button>
     <div class="brand">
-    <span class="brand-heart">💕</span>
+    <span class="brand-heart"><img class="brand-theme" src="/icons/logo.png" alt=""></span>
     <div>
       <span class="bn">Aşkımız</span>
       <span class="bs">ikimizin küçük dünyası</span>
@@ -6998,7 +6998,7 @@ window.THEME_CELEBRATE={
     }
     const fav=document.querySelector('link[rel="icon"]'); if(fav) fav.href=T.fav;
     const heart=document.querySelector('.brand-heart');
-    if(heart&&!heart.querySelector('img')) heart.innerHTML=`<img class="brand-theme" src="${T.logo}" alt="">`;
+    if(heart){ const im=heart.querySelector('img'); if(im) im.src=T.logo; else heart.innerHTML=`<img class="brand-theme" src="${T.logo}" alt="">`; }
   }
 
   /* ---------- Ana sayfa kartı ---------- */

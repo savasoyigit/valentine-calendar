@@ -2360,11 +2360,10 @@ def manifest():
             # Sürüm parametresi dönem değişince manifesti değiştirir; Android ikonu yeniler.
             {"src": f"/icons/icon-192.png?v={current_theme() or '1'}", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
             {"src": f"/icons/icon-512.png?v={current_theme() or '1'}", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
-            {"src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
         ]})
 
 
-ICON_FILES = {"icon.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "ares.svg"}
+ICON_FILES = {"icon.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-64.png", "logo.png", "ares.svg"}
 
 
 @app.get("/icon.svg")
