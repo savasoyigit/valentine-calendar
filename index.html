@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1a0f15">
 <script>
-/* Noel modu: 1 Aralık - 14 Ocak. 15 Ocak'ta kendiliğinden normale döner.
-   Deneme için: localStorage.season = 'xmas' | 'normal' */
+/* Özel gün teması: sunucu bugünün temasını <html data-theme="..."> ile bildirir
+   (christmas, halloween, valentine, anniversary). Tarih gelince kendiliğinden değişir.
+   Deneme için tarayıcı konsolunda: localStorage.theme = 'halloween' (ya da 'none'). */
 (function(){
-  var d=new Date(),m=d.getMonth(),on=m===11||(m===0&&d.getDate()<15),snow=true;
-  try{var o=localStorage.getItem('season');if(o==='xmas')on=true;if(o==='normal')on=false;snow=localStorage.getItem('snow')!=='off';}catch(e){}
-  if(on){document.documentElement.classList.add('xmas');if(!snow)document.documentElement.classList.add('no-snow');}
+  var r=document.documentElement,t=r.getAttribute('data-theme')||'',fx=true;
+  try{var o=localStorage.getItem('theme');if(o)t=o==='none'?'':o;fx=localStorage.getItem('effects')!=='off'&&localStorage.getItem('snow')!=='off';}catch(e){}
+  if(t){r.setAttribute('data-theme',t);r.classList.add('theme-'+t);if(!fx)r.classList.add('no-fx');}else{r.removeAttribute('data-theme');}
 })();
 </script>
 <meta name="color-scheme" content="dark">
@@ -255,27 +256,39 @@ button{cursor:pointer}
 .empty.ares{text-align:center;padding:18px 16px 8px;line-height:1.5;max-width:340px;margin:6px auto}
 .empty.ares::before{content:"";display:block;width:112px;height:105px;margin:0 auto 10px;background:url(/icons/ares.svg) center/contain no-repeat;animation:aresBob 3.2s ease-in-out infinite}
 
-/* ================= Noel modu (html.xmas) ================= */
-html.xmas{background:var(--bg)}
-html.xmas body{background:transparent}
-#snow-canvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:30;pointer-events:none}
-html.xmas .snowy{position:relative}
-.quick-grid .snowcap{left:8px;right:8px;top:-8px;height:18px}
+/* ================= Özel gün temaları (html[data-theme]) ================= */
+html[data-theme]{background:var(--bg)}
+html[data-theme] body{background:transparent}
+html.theme-halloween{--bg:#140a1c}
+#fx-canvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:30;pointer-events:none}
+html[data-theme] .themed{position:relative}
 .snowcap{position:absolute;left:12px;right:12px;top:-11px;height:26px;z-index:4;pointer-events:none;background-repeat:no-repeat;background-size:100% 100%;filter:drop-shadow(0 2px 2px rgba(20,0,10,.22))}
-html.xmas .empty.ares::before{background-image:url(/icons/xmas/ares.svg);height:118px}
-html.xmas .brand-heart .brand-santa{display:block;width:44px;height:44px;margin:-8px -4px -6px -6px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
-.xmas-lights{position:absolute;left:22px;right:22px;bottom:-9px;height:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
-.xmas-lights::before{content:"";position:absolute;left:-6px;right:-6px;top:1px;height:6px;border-bottom:1.5px solid rgba(40,25,30,.7);border-radius:0 0 50% 50%/0 0 100% 100%}
-.xmas-lights i{position:relative;top:3px;width:7px;height:10px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--c);box-shadow:0 0 8px 2px var(--c);animation:twinkle 1.6s ease-in-out infinite;animation-delay:var(--dl)}
-.xmas-lights i::before{content:"";position:absolute;top:-3px;left:1.5px;width:4px;height:3px;border-radius:1px;background:#3a2a2f}
+.quick-grid .snowcap{left:8px;right:8px;top:-8px;height:18px}
+.topper{position:absolute;z-index:4;pointer-events:none;background:center/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.topper.pumpkin{width:32px;height:26px;top:-18px}
+.quick-grid .topper.pumpkin{width:24px;height:20px;top:-13px}
+.topper.web{width:48px;height:48px;top:1px;left:1px;filter:none;opacity:.9}
+.topper.hearts{width:42px;height:24px;top:-14px}
+html.theme-christmas .empty.ares::before{background-image:url(/icons/theme/christmas/ares.svg);height:118px}
+html.theme-halloween .empty.ares::before{background-image:url(/icons/theme/halloween/ares.svg);height:118px}
+.brand-heart .brand-theme{display:block;width:44px;height:44px;margin:-8px -4px -6px -6px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
+.theme-lights{position:absolute;left:22px;right:22px;bottom:-9px;height:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+.theme-lights::before{content:"";position:absolute;left:-6px;right:-6px;top:1px;height:6px;border-bottom:1.5px solid rgba(40,25,30,.7);border-radius:0 0 50% 50%/0 0 100% 100%}
+.theme-lights i{position:relative;top:3px;width:7px;height:10px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--c);box-shadow:0 0 8px 2px var(--c);animation:twinkle 1.6s ease-in-out infinite;animation-delay:var(--dl)}
+.theme-lights i::before{content:"";position:absolute;top:-3px;left:1.5px;width:4px;height:3px;border-radius:1px;background:#3a2a2f}
 @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35;box-shadow:0 0 2px 0 var(--c)}}
-.xmas-banner{position:relative;border-radius:20px;padding:16px 18px;margin:0 0 14px;color:#fff6ef;border:1px solid rgba(255,215,140,.35);background:radial-gradient(circle at 85% 20%,rgba(255,215,120,.18),transparent 45%),linear-gradient(135deg,#7a1c2c,#3b1020 60%,#1f3a2c);box-shadow:var(--shadow);overflow:hidden}
-.xmas-banner h2{margin:0;font-size:1.05rem}
-.xmas-banner p{margin:5px 0 0;color:#f6dccf;font-size:.86rem}
-.xmas-banner .xb-num{float:right;font:800 2.2rem/1 var(--sans);color:#ffd27a;margin:-2px 0 0 12px;text-shadow:0 0 18px rgba(255,210,122,.45)}
-.xmas-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;font-weight:600}
-.xmas-toggle input{width:auto;margin:0;transform:scale(1.25);accent-color:var(--rose)}
-@media(prefers-reduced-motion:reduce){.xmas-lights i{animation:none}}
+.theme-banner{position:relative;border-radius:20px;padding:16px 18px;margin:0 0 14px;color:#fff6ef;border:1px solid rgba(255,215,140,.35);box-shadow:var(--shadow);overflow:hidden;
+  background:radial-gradient(circle at 85% 20%,rgba(255,215,120,.18),transparent 45%),linear-gradient(135deg,#7a1c2c,#3b1020 60%,#1f3a2c)}
+html.theme-halloween .theme-banner{border-color:rgba(255,160,60,.4);background:radial-gradient(circle at 85% 20%,rgba(255,170,60,.25),transparent 45%),linear-gradient(135deg,#3b1557,#1d0a2c 60%,#4a1d0a)}
+html.theme-valentine .theme-banner{border-color:rgba(255,180,200,.45);background:radial-gradient(circle at 85% 20%,rgba(255,190,210,.28),transparent 45%),linear-gradient(135deg,#b0305a,#6a1a3b 60%,#3a172b)}
+.theme-banner h2{margin:0;font-size:1.05rem}
+.theme-banner p{margin:5px 0 0;color:#f6dccf;font-size:.86rem}
+.theme-banner .tb-num{float:right;font:800 2.2rem/1 var(--sans);color:#ffd27a;margin:-2px 0 0 12px;text-shadow:0 0 18px rgba(255,210,122,.45)}
+html.theme-halloween .theme-banner .tb-num{color:#ffa53a;text-shadow:0 0 18px rgba(255,140,40,.5)}
+html.theme-valentine .theme-banner .tb-num{color:#ffd1dc;text-shadow:0 0 18px rgba(255,150,180,.5)}
+.fx-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;font-weight:600}
+.fx-toggle input{width:auto;margin:0;transform:scale(1.25);accent-color:var(--rose)}
+@media(prefers-reduced-motion:reduce){.theme-lights i{animation:none}}
 @keyframes aresBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.empty.ares::before{animation:none}}
 
@@ -6433,9 +6446,8 @@ function celebrate(message){
   try{ navigator.vibrate&&navigator.vibrate([30,50,30]); }catch(e){}
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!reduce){
-    const icons=document.documentElement.classList.contains('xmas')
-      ?['❄️','❤️','🎄','✨','🎁','💖','❄️']
-      :['❤️','💕','💖','🧡','✨','💗'];
+    const icons=(window.THEME_CELEBRATE||{})[document.documentElement.dataset.theme]
+      ||['❤️','💕','💖','🧡','✨','💗'];
     for(let i=0;i<28;i++){
       const h=document.createElement('span');
       h.className='cel-heart';
@@ -6814,179 +6826,220 @@ async function loadTogetherHome(){
 
 <script>
 /* =========================
-   NOEL MODU
-   html.xmas sınıfı <head> içindeki küçük betikte tarihe göre eklenir.
+   ÖZEL GÜN TEMALARI
+   Tema <html data-theme="..."> ile gelir (sunucu tarihe göre seçer).
 ========================= */
+window.THEME_CELEBRATE={
+  christmas:['❄️','❤️','🎄','✨','🎁','💖','❄️'],
+  halloween:['🎃','🦇','👻','🍬','🕸️','🧡'],
+  valentine:['💘','💖','🌹','💌','❤️','💕'],
+  anniversary:['💍','✨','🥂','❤️','🎉','💖']
+};
 (function(){
-  const root=document.documentElement;
-  if(!root.classList.contains('xmas')) return;
+  const root=document.documentElement, theme=root.dataset.theme;
+  const T={
+    christmas:{name:'🎄 Noel teması',until:"15 Ocak'ta kendiliğinden kapanır.",fxLabel:'Kar yağışı',
+      lights:['#ff4d6d','#ffd166','#06d6a0','#4cc9f0','#f72585'],logo:'/icons/theme/christmas/heart-santa.png',
+      fav:'/icons/theme/christmas/favicon-64.png',decor:'snow',fx:'snow'},
+    halloween:{name:'🎃 Cadılar Bayramı teması',until:"1 Kasım'da kendiliğinden kapanır.",fxLabel:'Uçan yarasalar ve cadı',
+      lights:['#ff7a1a','#a855f7','#84cc16','#ffb02e','#7c3aed'],logo:'/icons/theme/halloween/logo.png',
+      fav:'/icons/theme/halloween/favicon-64.png',decor:'pumpkins',fx:'bats'},
+    valentine:{name:'💘 Sevgililer Günü teması',until:"15 Şubat'ta kendiliğinden kapanır.",fxLabel:'Uçuşan kalpler',
+      lights:['#ff4d6d','#ff8fab','#fff0f3','#c9184a'],logo:'/icons/theme/valentine/logo.png',
+      fav:'/icons/theme/valentine/favicon-64.png',decor:'hearts',fx:'hearts'},
+    anniversary:{name:'💍 Yıldönümü teması',until:'Yarın kendiliğinden kapanır.',fxLabel:'Altın ışıltılar',
+      lights:['#ffd166','#fff1c1','#ffb703','#ffe8a3'],logo:'/icons/theme/anniversary/logo.png',
+      fav:'/icons/theme/anniversary/favicon-64.png',decor:null,fx:'sparkles'}
+  }[theme];
+  if(!T) return;
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---- Kar yağışı (panellerin arkasında) ---- */
-  let canvas=null,ctx=null,flakes=[],raf=0,last=0,W=0,H=0;
-  function newFlake(anywhere){
-    const r=Math.random()*2.3+0.7;
-    return {x:Math.random()*W,y:anywhere?Math.random()*H:-6,r,v:(r*0.22+0.25)*(0.8+Math.random()*0.4),
-            p:Math.random()*Math.PI*2,o:Math.random()*0.35+0.25};
+  /* ---------- Arka plan efekti (tek canvas, içeriğin önünde ama tıklanamaz) ---------- */
+  let canvas=null,ctx=null,items=[],raf=0,last=0,W=0,H=0,extra=null,nextWitch=0;
+  const img=src=>{ const i=new Image(); i.src=src; return i; };
+  const SPR=T.fx==='bats'?{bat:[img('/icons/theme/halloween/bat.svg'),img('/icons/theme/halloween/bat2.svg')],witch:img('/icons/theme/halloween/witch.svg')}:{};
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  function heartPath(c,x,y,s){
+    c.beginPath(); c.moveTo(x,y+s*0.3);
+    c.bezierCurveTo(x,y,x-s*0.5,y,x-s*0.5,y+s*0.3);
+    c.bezierCurveTo(x-s*0.5,y+s*0.6,x,y+s*0.8,x,y+s);
+    c.bezierCurveTo(x,y+s*0.8,x+s*0.5,y+s*0.6,x+s*0.5,y+s*0.3);
+    c.bezierCurveTo(x+s*0.5,y,x,y,x,y+s*0.3); c.fill();
   }
+  const MAKERS={
+    snow:(any)=>{ const r=rnd(.7,3); return {x:rnd(0,W),y:any?rnd(0,H):-6,r,v:(r*.22+.25)*rnd(.8,1.2),p:rnd(0,6.3),o:rnd(.25,.6)}; },
+    hearts:(any)=>({x:rnd(0,W),y:any?rnd(0,H):H+20,s:rnd(8,18),v:rnd(.25,.65),p:rnd(0,6.3),o:rnd(.18,.45),c:['#ff8fab','#ff4d6d','#ffd1dc','#ff6b8b'][Math.floor(rnd(0,4))]}),
+    sparkles:(any)=>({x:rnd(0,W),y:any?rnd(0,H):-10,s:rnd(3,7),v:rnd(.12,.35),p:rnd(0,6.3),tw:rnd(.02,.06),heart:Math.random()<.18}),
+    bats:()=>{ const dir=Math.random()<.5?1:-1; return {dir,x:dir>0?rnd(-W*.6,-40):rnd(W+40,W*1.6),y:rnd(H*.05,H*.7),
+      s:rnd(24,40),v:rnd(.9,1.7),p:rnd(0,6.3),f:rnd(0,1)}; }
+  };
+  const COUNT={snow:a=>Math.min(70,Math.max(24,a/16000)),hearts:a=>Math.min(26,Math.max(12,a/28000)),
+               sparkles:a=>Math.min(40,Math.max(16,a/20000)),bats:()=>6};
   function resize(){
     if(!canvas) return;
     const dpr=Math.min(2,window.devicePixelRatio||1);
-    W=innerWidth;H=innerHeight;
-    canvas.width=W*dpr;canvas.height=H*dpr;
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    const n=Math.round(Math.min(70,Math.max(24,W*H/16000)));
-    flakes=Array.from({length:n},()=>newFlake(true));
+    W=innerWidth;H=innerHeight; canvas.width=W*dpr;canvas.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    items=Array.from({length:Math.round(COUNT[T.fx](W*H))},()=>MAKERS[T.fx](true));
   }
-  function frame(t){
-    const dt=Math.min(50,t-(last||t))/16.7; last=t;
+  function draw(dt,t){
     ctx.clearRect(0,0,W,H);
-    ctx.fillStyle='#fff';   // canvas boyutu değişince renk sıfırlanır; her karede ayarla
-    for(const f of flakes){
-      f.p+=0.012*dt; f.y+=f.v*dt; f.x+=Math.sin(f.p)*0.35*dt;
-      if(f.y>H+6||f.x<-10||f.x>W+10) Object.assign(f,newFlake(false));
-      ctx.globalAlpha=f.o; ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.fill();
+    if(T.fx==='snow'){
+      ctx.fillStyle='#fff';
+      for(const f of items){ f.p+=.012*dt; f.y+=f.v*dt; f.x+=Math.sin(f.p)*.35*dt;
+        if(f.y>H+6||f.x<-10||f.x>W+10) Object.assign(f,MAKERS.snow(false));
+        ctx.globalAlpha=f.o; ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.283); ctx.fill(); }
+    }else if(T.fx==='hearts'){
+      for(const h of items){ h.p+=.015*dt; h.y-=h.v*dt; h.x+=Math.sin(h.p)*.4*dt;
+        if(h.y<-24) Object.assign(h,MAKERS.hearts(false));
+        ctx.globalAlpha=h.o; ctx.fillStyle=h.c; heartPath(ctx,h.x,h.y,h.s); }
+    }else if(T.fx==='sparkles'){
+      for(const s of items){ s.p+=s.tw*dt; s.y+=s.v*dt; if(s.y>H+10) Object.assign(s,MAKERS.sparkles(false));
+        const a=.25+.55*Math.abs(Math.sin(s.p)); ctx.globalAlpha=a;
+        if(s.heart){ ctx.fillStyle='#ff8fab'; heartPath(ctx,s.x,s.y,s.s*2.2); continue; }
+        ctx.fillStyle='#ffd166'; const r=s.s;
+        ctx.beginPath(); ctx.moveTo(s.x,s.y-r); ctx.lineTo(s.x+r*.28,s.y-r*.28); ctx.lineTo(s.x+r,s.y); ctx.lineTo(s.x+r*.28,s.y+r*.28);
+        ctx.lineTo(s.x,s.y+r); ctx.lineTo(s.x-r*.28,s.y+r*.28); ctx.lineTo(s.x-r,s.y); ctx.lineTo(s.x-r*.28,s.y-r*.28); ctx.fill(); }
+    }else if(T.fx==='bats'){
+      ctx.shadowColor='rgba(200,150,255,.75)'; ctx.shadowBlur=8;
+      for(const b of items){ b.p+=.05*dt; b.x+=b.v*b.dir*dt; b.f+=.06*dt;
+        if((b.dir>0&&b.x>W+60)||(b.dir<0&&b.x<-60)) Object.assign(b,MAKERS.bats());
+        const frame=SPR.bat[Math.floor(b.f)%2]; if(!frame.complete) continue;
+        const y=b.y+Math.sin(b.p)*14, w=b.s, h=w*.425;
+        ctx.globalAlpha=.85; ctx.save(); ctx.translate(b.x,y); ctx.scale(b.dir,1); ctx.drawImage(frame,-w/2,-h/2,w,h); ctx.restore(); }
+      // ara sıra süpürgesiyle geçen bir cadı
+      if(!extra&&t>nextWitch){ const dir=Math.random()<.5?1:-1; extra={dir,x:dir>0?-130:W+130,y0:rnd(H*.12,H*.45),k:0}; }
+      if(extra&&SPR.witch.complete){
+        extra.k+=dt; extra.x+=1.9*extra.dir*dt;
+        const y=extra.y0-Math.sin(extra.k/60)*18, w=96, h=w*.646;
+        ctx.globalAlpha=.55;   // yazıların üstünden geçerken okunurluğu bozmasın ctx.save(); ctx.translate(extra.x,y); ctx.scale(extra.dir,1); ctx.drawImage(SPR.witch,-w/2,-h/2,w,h); ctx.restore();
+        if((extra.dir>0&&extra.x>W+140)||(extra.dir<0&&extra.x<-140)){ extra=null; nextWitch=t+rnd(14000,26000); }
+      }
+      ctx.shadowBlur=0;
     }
-    raf=requestAnimationFrame(frame);
+    ctx.globalAlpha=1;
   }
-  function startSnow(){
-    if(reduce||root.classList.contains('no-snow')||canvas) return;
-    canvas=document.createElement('canvas'); canvas.id='snow-canvas'; canvas.setAttribute('aria-hidden','true');
-    document.body.prepend(canvas); ctx=canvas.getContext('2d'); ctx.fillStyle='#fff';
-    resize(); last=0; raf=requestAnimationFrame(frame);
+  function frame(t){ const dt=Math.min(50,t-(last||t))/16.7; last=t; draw(dt,t); raf=requestAnimationFrame(frame); }
+  function startFx(){
+    if(reduce||root.classList.contains('no-fx')||canvas) return;
+    canvas=document.createElement('canvas'); canvas.id='fx-canvas'; canvas.setAttribute('aria-hidden','true');
+    document.body.prepend(canvas); ctx=canvas.getContext('2d'); resize(); last=0;
+    nextWitch=performance.now()+2500; raf=requestAnimationFrame(frame);
   }
-  function stopSnow(){ cancelAnimationFrame(raf); raf=0; if(canvas){canvas.remove();canvas=null;} }
-  addEventListener('resize',()=>{ if(canvas){ resize(); ctx.fillStyle='#fff'; } });
+  function stopFx(){ cancelAnimationFrame(raf); raf=0; if(canvas){canvas.remove();canvas=null;} }
+  addEventListener('resize',()=>{ if(canvas) resize(); });
   document.addEventListener('visibilitychange',()=>{
     if(!canvas) return;
-    if(document.hidden){ cancelAnimationFrame(raf); raf=0; }
-    else if(!raf){ last=0; raf=requestAnimationFrame(frame); }
+    if(document.hidden){ cancelAnimationFrame(raf); raf=0; } else if(!raf){ last=0; raf=requestAnimationFrame(frame); }
   });
-  window.setSnow=function(on){
-    try{ localStorage.setItem('snow',on?'on':'off'); }catch(e){}
-    root.classList.toggle('no-snow',!on);
-    on?startSnow():stopSnow();
+  window.setThemeEffects=function(on){
+    try{ localStorage.setItem('effects',on?'on':'off'); localStorage.removeItem('snow'); }catch(e){}
+    root.classList.toggle('no-fx',!on); on?startFx():stopFx();
   };
 
-  /* ---- Panellerin üstünde kar birikintisi ---- */
+  /* ---------- Panel süsleri ---------- */
+  const THEMED='.top, .hero, .love-counter, .pending-plans, .letters-home, .space-card, .theme-banner, section.card, .quick-grid button';
   function snowSvg(seed,width){
-    let s=seed||1; const rnd=()=>{ s=(s*9301+49297)%233280; return s/233280; };
-    const Wd=Math.max(80,Math.round(width||340)), Hd=26, n=Math.max(3,Math.round(Wd/34));
-    const top=[],bot=[];
-    for(let i=0;i<=n;i++){
-      const x=i*Wd/n, edge=i===0||i===n;
-      top.push([x,edge?13:1.5+rnd()*7]);
-      bot.push([x,edge?13:14+rnd()*3]);
-    }
+    let s=seed||1; const r=()=>{ s=(s*9301+49297)%233280; return s/233280; };
+    const Wd=Math.max(80,Math.round(width||340)), Hd=26, n=Math.max(3,Math.round(Wd/34)), top=[],bot=[];
+    for(let i=0;i<=n;i++){ const x=i*Wd/n, edge=i===0||i===n; top.push([x,edge?13:1.5+r()*7]); bot.push([x,edge?13:14+r()*3]); }
     let d=`M${top[0][0]} ${top[0][1]}`;
     for(let i=1;i<top.length;i++){ const [x0,y0]=top[i-1],[x1,y1]=top[i]; d+=` Q${((x0+x1)/2).toFixed(1)} ${(Math.min(y0,y1)-4).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`; }
+    const topLine=d;
     for(let i=bot.length-1;i>0;i--){ const [x0,y0]=bot[i],[x1,y1]=bot[i-1]; d+=` Q${((x0+x1)/2).toFixed(1)} ${(Math.max(y0,y1)+2.5).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`; }
-    // kenardan sarkan birkaç kar damlası
-    let drips='';
-    const k=Math.max(1,Math.round(Wd/90));
-    for(let j=0;j<k;j++){
-      const x=(0.15+0.7*rnd())*Wd, r=2.2+rnd()*1.8, len=3+rnd()*5;
-      drips+=`<path d='M${(x-r).toFixed(1)} 15 Q${x.toFixed(1)} ${(15+len*2).toFixed(1)} ${(x+r).toFixed(1)} 15Z' fill='url(#g)'/>`;
-    }
-    const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${Wd} ${Hd}' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffffff'/><stop offset='.65' stop-color='#f2f6fd'/><stop offset='1' stop-color='#cfdcf0'/></linearGradient></defs><path d='${d}Z' fill='url(#g)'/>${drips}<path d='${d.split(' Q').slice(0,n+1).join(' Q')}' fill='none' stroke='#ffffff' stroke-width='1.2' opacity='.9'/></svg>`;
+    let drips=''; const k=Math.max(1,Math.round(Wd/90));
+    for(let j=0;j<k;j++){ const x=(.15+.7*r())*Wd, rr=2.2+r()*1.8, len=3+r()*5;
+      drips+=`<path d='M${(x-rr).toFixed(1)} 15 Q${x.toFixed(1)} ${(15+len*2).toFixed(1)} ${(x+rr).toFixed(1)} 15Z' fill='url(#g)'/>`; }
+    const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${Wd} ${Hd}' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffffff'/><stop offset='.65' stop-color='#f2f6fd'/><stop offset='1' stop-color='#cfdcf0'/></linearGradient></defs><path d='${d}Z' fill='url(#g)'/>${drips}<path d='${topLine}' fill='none' stroke='#ffffff' stroke-width='1.2' opacity='.9'/></svg>`;
     return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
   }
-  const SNOWY='.top, .hero, .love-counter, .pending-plans, .letters-home, .space-card, .xmas-banner, section.card, .quick-grid button';
-  function addSnowcaps(){
-    document.querySelectorAll(SNOWY).forEach((el,i)=>{
-      if(el.querySelector(':scope > .snowcap')) return;
-      el.classList.add('snowy');
-      const cap=document.createElement('span');
-      cap.className='snowcap'; cap.setAttribute('aria-hidden','true');
-      cap.dataset.seed=i*7+3;
-      paintCap(cap,el);
-      el.prepend(cap);
-      if(capObserver) capObserver.observe(el);
-    });
-  }
-  // Gizli sekmedeki paneller açılınca ya da ekran dönünce şekli gerçek genişlikte yeniden çiz
-  function paintCap(cap,el){
+  function paintSnow(cap,el){
     const w=Math.round(el.getBoundingClientRect().width);
     if(w<40){ cap.dataset.w='0'; cap.style.backgroundImage=snowSvg(+cap.dataset.seed,320); return; }
     if(Math.abs(w-(+cap.dataset.w||0))<24) return;
-    cap.dataset.w=w;
-    cap.style.backgroundImage=snowSvg(+cap.dataset.seed,w-(el.matches('.quick-grid button')?16:24));
+    cap.dataset.w=w; cap.style.backgroundImage=snowSvg(+cap.dataset.seed,w-(el.matches('.quick-grid button')?16:24));
   }
-  const capObserver='ResizeObserver' in window?new ResizeObserver(entries=>{
-    for(const e of entries){ const cap=e.target.querySelector(':scope > .snowcap'); if(cap) paintCap(cap,e.target); }
+  const snowObserver=T.decor==='snow'&&'ResizeObserver' in window?new ResizeObserver(es=>{
+    for(const e of es){ const cap=e.target.querySelector(':scope > .snowcap'); if(cap) paintSnow(cap,e.target); }
   }):null;
+  function addTopper(el,cls,url,pos){
+    const t=document.createElement('span'); t.className='topper '+cls; t.setAttribute('aria-hidden','true');
+    t.style.backgroundImage=`url(${url})`; Object.assign(t.style,pos); el.prepend(t);
+  }
+  function decorate(){
+    if(!T.decor) return;
+    document.querySelectorAll(THEMED).forEach((el,i)=>{
+      if(el.querySelector(':scope > .snowcap, :scope > .topper')) return;
+      el.classList.add('themed');
+      const tile=el.matches('.quick-grid button');
+      if(T.decor==='snow'){
+        const cap=document.createElement('span'); cap.className='snowcap'; cap.setAttribute('aria-hidden','true');
+        cap.dataset.seed=i*7+3; paintSnow(cap,el); el.prepend(cap); if(snowObserver) snowObserver.observe(el);
+      }else if(T.decor==='pumpkins'){
+        const k=i%4;
+        if(tile){ if(i%2===0) addTopper(el,'pumpkin','/icons/theme/halloween/pumpkin.svg',{right:'10px'}); }
+        else if(k===0) addTopper(el,'pumpkin','/icons/theme/halloween/pumpkin-face.svg',{right:(14+i%3*6)+'%'});
+        else if(k===1) addTopper(el,'pumpkin','/icons/theme/halloween/pumpkin.svg',{left:(12+i%3*7)+'%'});
+        else if(k===2) addTopper(el,'web','/icons/theme/halloween/web.svg',{});
+      }else if(T.decor==='hearts'){
+        if(!tile&&i%2===0) addTopper(el,'hearts','/icons/theme/valentine/hearts.svg',{right:(10+i%3*8)+'%'});
+      }
+    });
+  }
 
-  /* ---- Üst çubukta yılbaşı ışıkları ve şapkalı kalp ---- */
+  /* ---------- Üst çubuk: ışıklar, logo, sekme ikonu ---------- */
   function decorateHeader(){
     const top=document.querySelector('.top');
-    if(top&&!top.querySelector('.xmas-lights')){
-      const lights=document.createElement('div');
-      lights.className='xmas-lights'; lights.setAttribute('aria-hidden','true');
-      const colors=['#ff4d6d','#ffd166','#06d6a0','#4cc9f0','#f72585'];
+    if(top&&!top.querySelector('.theme-lights')){
+      const lights=document.createElement('div'); lights.className='theme-lights'; lights.setAttribute('aria-hidden','true');
       const count=Math.max(8,Math.min(18,Math.round((top.clientWidth||360)/28)));
-      for(let i=0;i<count;i++){
-        const b=document.createElement('i');
-        b.style.setProperty('--c',colors[i%colors.length]);
-        b.style.setProperty('--dl',(i%4*0.4)+'s');
-        lights.appendChild(b);
-      }
+      for(let i=0;i<count;i++){ const b=document.createElement('i');
+        b.style.setProperty('--c',T.lights[i%T.lights.length]); b.style.setProperty('--dl',(i%4*0.4)+'s'); lights.appendChild(b); }
       top.appendChild(lights);
     }
-    const fav=document.querySelector('link[rel="icon"]');
-    if(fav) fav.href='/icons/xmas/favicon-64.png';
+    const fav=document.querySelector('link[rel="icon"]'); if(fav) fav.href=T.fav;
     const heart=document.querySelector('.brand-heart');
-    if(heart&&!heart.querySelector('img')){
-      heart.innerHTML='<img class="brand-santa" src="/icons/xmas/heart-santa.png" alt="">';
-    }
+    if(heart&&!heart.querySelector('img')) heart.innerHTML=`<img class="brand-theme" src="${T.logo}" alt="">`;
   }
 
-  /* ---- Yeni yıl kartı ---- */
-  function newYearBanner(){
+  /* ---------- Ana sayfa kartı ---------- */
+  function daysTo(month,day){ const n=new Date(), a=new Date(n.getFullYear(),n.getMonth(),n.getDate()); let b=new Date(n.getFullYear(),month,day); if(b<a) b=new Date(n.getFullYear()+1,month,day); return Math.round((b-a)/86400000); }
+  function party(key,msg){ if(typeof onceKey==='function'&&onceKey(key)&&typeof celebrate==='function') setTimeout(()=>celebrate(msg),700); }
+  function banner(){
+    if(theme==='anniversary') return;  // yıldönümü sayaç kartında zaten kutlanıyor
     const hero=document.getElementById('hero'); if(!hero) return;
-    let box=document.getElementById('xmas-banner');
-    if(!box){ box=document.createElement('section'); box.id='xmas-banner'; box.className='xmas-banner'; hero.after(box); }
+    let box=document.getElementById('theme-banner');
+    if(!box){ box=document.createElement('section'); box.id='theme-banner'; box.className='theme-banner'; hero.after(box); }
     const now=new Date(),y=now.getFullYear(),m=now.getMonth(),d=now.getDate();
-    let html;
-    if(m===11&&d===31){
-      const mid=new Date(y+1,0,1),h=Math.max(0,Math.ceil((mid-now)/3600000));
-      html=`<span class="xb-num">${h}</span><h2>🎆 Bu gece yeni yıl!</h2><p>${y+1}'e ${h} saat kaldı. Şampanyalar soğusun 🥂</p>`;
-    }else if(m===11){
-      const left=Math.round((new Date(y+1,0,1)-new Date(y,m,d))/86400000);
-      const xmasDay=d===24||d===25;
-      html=`<span class="xb-num">${left}</span><h2>${xmasDay?'🎅 Mutlu Noeller!':'🎄 Yeni yıla '+left+' gün kaldı'}</h2>
-        <p>${xmasDay?'Yeni yıla '+left+' gün kaldı. Sıcak bir kakao, battaniye ve sevdiğin insan ☕':'Sıcak bir kakao, battaniye ve sevdiğin insan ☕'}</p>`;
-    }else{
-      html=`<h2>🎆 Mutlu yıllar! ${y}</h2><p>Yeni yılın ilk günleri bizim için güzel geçsin ✨</p>`;
-      if(m===0&&d===1&&typeof onceKey==='function'&&onceKey('cel-newyear-'+y)&&typeof celebrate==='function')
-        setTimeout(()=>celebrate('🎆 Mutlu yıllar! '+y),700);
+    let html='';
+    if(theme==='christmas'){
+      if(m===11&&d===31){ const h=Math.max(0,Math.ceil((new Date(y+1,0,1)-now)/3600000));
+        html=`<span class="tb-num">${h}</span><h2>🎆 Bu gece yeni yıl!</h2><p>${y+1}'e ${h} saat kaldı. Şampanyalar soğusun 🥂</p>`; }
+      else if(m===11){ const left=daysTo(0,1), xd=d===24||d===25;
+        html=`<span class="tb-num">${left}</span><h2>${xd?'🎅 Mutlu Noeller!':'🎄 Yeni yıla '+left+' gün kaldı'}</h2><p>${xd?'Yeni yıla '+left+' gün kaldı. ':''}Sıcak bir kakao, battaniye ve sevdiğin insan ☕</p>`; }
+      else { html=`<h2>🎆 Mutlu yıllar! ${y}</h2><p>Yeni yılın ilk günleri bizim için güzel geçsin ✨</p>`;
+        if(m===0&&d===1) party('cel-newyear-'+y,'🎆 Mutlu yıllar! '+y); }
+    }else if(theme==='halloween'){
+      if(m===9&&d===31){ html=`<h2>🎃 Mutlu Cadılar Bayramı!</h2><p>Şeker mi, şaka mı? 🍬 Bu gece korku filmi bizden 👻</p>`; party('cel-halloween-'+y,'🎃 Mutlu Cadılar Bayramı!'); }
+      else { const left=daysTo(9,31); html=`<span class="tb-num">${left}</span><h2>🎃 Cadılar Bayramı'na ${left} gün</h2><p>Balkabakları hazır, yarasalar yolda 🦇</p>`; }
+    }else if(theme==='valentine'){
+      if(m===1&&d===14){ html=`<h2>💘 Sevgililer Günümüz kutlu olsun!</h2><p>İyi ki varsın ❤️</p>`; party('cel-valentine-'+y,'💘 Sevgililer Günümüz kutlu olsun!'); }
+      else { const left=daysTo(1,14); html=`<span class="tb-num">${left}</span><h2>💘 Sevgililer Günü'ne ${left} gün</h2><p>Küçük bir sürpriz için tam zamanı 🌹</p>`; }
     }
     box.innerHTML=html;
   }
 
-  /* ---- Ayarlar: kar yağışını aç/kapat ---- */
+  /* ---------- Ayarlar: efektleri aç/kapat ---------- */
   function settingsToggle(){
-    const tab=document.getElementById('tab-settings');
-    if(!tab||document.getElementById('snow-toggle')) return;
-    const card=document.createElement('section');
-    card.className='card set-card';
-    card.innerHTML=`<h2>🎄 Noel modu</h2>
-      <p class="set-note">15 Ocak'ta kendiliğinden kapanır. Kar yağışı pili ve performansı düşünerek bu cihazda kapatılabilir.</p>
-      <label class="xmas-toggle">Kar yağışı <input type="checkbox" id="snow-toggle"></label>`;
-    const anchor=document.getElementById('set-locked-note');
-    anchor?anchor.before(card):tab.appendChild(card);
-    const box=card.querySelector('#snow-toggle');
-    box.checked=!root.classList.contains('no-snow')&&!reduce;
-    box.disabled=reduce;
-    box.onchange=()=>setSnow(box.checked);
+    const tab=document.getElementById('tab-settings'); if(!tab||document.getElementById('fx-toggle')) return;
+    const card=document.createElement('section'); card.className='card set-card';
+    card.innerHTML=`<h2>${T.name}</h2><p class="set-note">${T.until} Arka plan efekti pil ve performans için bu cihazda kapatılabilir.</p>
+      <label class="fx-toggle">${T.fxLabel} <input type="checkbox" id="fx-toggle"></label>`;
+    const anchor=document.getElementById('set-locked-note'); anchor?anchor.before(card):tab.appendChild(card);
+    const box=card.querySelector('#fx-toggle'); box.checked=!root.classList.contains('no-fx')&&!reduce; box.disabled=reduce;
+    box.onchange=()=>setThemeEffects(box.checked);
   }
 
-  function init(){
-    decorateHeader();
-    newYearBanner();
-    settingsToggle();
-    addSnowcaps();
-    startSnow();
-  }
+  function init(){ decorateHeader(); banner(); settingsToggle(); decorate(); startFx(); }
   document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();
 })();
 </script>
