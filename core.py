@@ -2489,3 +2489,7 @@ import capsules_api  # noqa: E402
 
 space_api.register(app, sys.modules[__name__])
 capsules_api.register(app, sys.modules[__name__])
+
+import weather_api  # noqa: E402
+
+weather_api.register(app, sys.modules[__name__])

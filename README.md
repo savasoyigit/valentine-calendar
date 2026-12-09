@@ -13,6 +13,7 @@ Buluşma planlarını öner, karşı taraf tek tıkla kabul etsin ya da başka g
 ## Özellikler
 
 - 📅 **Takvim:** Buluşma öner, kabul et ya da başka gün öner.
+- 🌤️ **Hava durumu:** Takvimde seçilen günün tahmini (Open-Meteo, 16 gün). Konum, buluşmanın mekanından (Mekanlar'daki adres) ya da varsayılan şehirden gelir. Uzak tarihlerde tahminin kaç gün sonra çıkacağını gösterir.
 - 📝 **Notlar ve listeler:** Ortak notlar, alışveriş ve dilek listesi.
 - 📍 **Mekanlar:** Gittiğiniz ve gidilecek yerler. İkiniz ayrı puan verirsiniz, bir de “🎲 Bugün nereye?” butonu var.
 - 🎬 **İzlenecekler:** Birlikte izlenecek film ve diziler.

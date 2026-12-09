@@ -304,6 +304,7 @@ html.theme-valentine .theme-banner .tb-num{color:#ffd1dc;text-shadow:0 0 18px rg
 .ev .ttl{font-weight:650}
 .ev.done .ttl{text-decoration:line-through;opacity:.55}
 .meta{color:var(--mute);font-size:.88rem}
+.dayw{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;margin:-.25rem 0 .75rem;padding:.5rem .75rem;border-radius:12px;background:var(--tint);color:var(--ink);font-size:.9rem}.dayw-icon{font-size:1.2rem}.dayw-where{flex-basis:100%;color:var(--mute);font-size:.8rem}.dayw[hidden]{display:none}
 
 .chip{display:inline-block;font-size:.77rem;border-radius:99px;padding:2px 9px;margin-top:6px;background:var(--tint)}
 .chip.ok{color:var(--ok)}
@@ -2178,6 +2179,7 @@ button,[role="button"],.tabs button{touch-action:manipulation;-webkit-user-selec
 
   <section class="card">
     <h2 id="dayt"></h2>
+    <div id="dayw" class="dayw" hidden></div>
     <div id="evs"></div>
 
     <details>
@@ -2187,7 +2189,7 @@ button,[role="button"],.tabs button{touch-action:manipulation;-webkit-user-selec
 
       <div class="row">
         <input id="etm" type="time" aria-label="Saat">
-        <input id="epl" aria-label="Mekan" placeholder="Mekan">
+        <input id="epl" aria-label="Mekan" placeholder="Mekan" onchange="dayWeather()">
       </div>
 
       <button class="btn" onclick="addEv()">Öneriyi gönder</button>
@@ -3630,6 +3632,41 @@ function stat(e){
 }
 
 
+// Seçili günün hava tahmini: günün mekanlı buluşması, yoksa öneri formundaki mekan, yoksa varsayılan şehir
+let wxKey='';
+async function dayWeather(){
+  const box=$('dayw');
+  const ev=EV.find(e=>e.date===sel&&e.place&&e.status==='accepted')||EV.find(e=>e.date===sel&&e.place);
+  const place=(ev?ev.place:$('epl').value).trim();
+  const key=sel+'|'+place;
+  if(key===wxKey)return;
+  wxKey=key;
+  let w=null;
+  try{
+    const r=await fetch('/api/weather?'+new URLSearchParams({date:sel,place}));
+    if(r.ok)w=await r.json();
+  }catch(e){}
+  if(key!==wxKey)return; // bu arada başka güne geçildi
+  if(!w||(!w.available&&w.reason!=='too_far')){
+    if(!w||w.reason==='unavailable')wxKey=''; // sonra yeniden denensin
+    box.hidden=true;
+    return;
+  }
+  if(!w.available){
+    box.textContent=`🌡️ Hava tahmini ${w.opens_in} gün sonra çıkar`;
+  }else{
+    const where=w.location.matched
+      ?w.location.label
+      :`${w.location.label} (“${w.location.asked}” bulunamadı)`;
+    box.innerHTML=
+      `<span class="dayw-icon">${esc(w.icon)}</span>`+
+      `<b>${Math.round(w.max)}° / ${Math.round(w.min)}°</b> · ${esc(w.text)}`+
+      (w.precip!=null?` · yağış %${w.precip}`:'')+
+      `<span class="dayw-where">📍 ${esc(where)}${w.tentative?' · tahmin kesinleşmedi':''}</span>`;
+  }
+  box.hidden=false;
+}
+
 function drawCalendar(){
 
   const t=iso(new Date());
@@ -3727,6 +3764,7 @@ function drawCalendar(){
 
   $('dayt').textContent=
     long(sel);
+  dayWeather();
 
   const es=
     EV.filter(
