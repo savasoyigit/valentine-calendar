@@ -2189,7 +2189,7 @@ button,[role="button"],.tabs button{touch-action:manipulation;-webkit-user-selec
 
       <div class="row">
         <input id="etm" type="time" aria-label="Saat">
-        <input id="epl" aria-label="Mekan" placeholder="Mekan" onchange="dayWeather()">
+        <input id="epl" aria-label="Mekan" placeholder="Mekan" oninput="placeTyped()" onchange="dayWeather()">
       </div>
 
       <button class="btn" onclick="addEv()">Öneriyi gönder</button>
@@ -3633,7 +3633,13 @@ function stat(e){
 
 
 // Seçili günün hava tahmini: günün mekanlı buluşması, yoksa öneri formundaki mekan, yoksa varsayılan şehir
-let wxKey='';
+let wxKey='',wxTimer=0;
+// Mekan yazılırken: yazmayı bırakınca ~1 sn sonra güncelle; 1-2 harflik yarım adresleri arama
+function placeTyped(){
+  clearTimeout(wxTimer);
+  const n=$('epl').value.trim().length;
+  if(n===0||n>=3)wxTimer=setTimeout(dayWeather,1000);
+}
 async function dayWeather(){
   const box=$('dayw');
   const ev=EV.find(e=>e.date===sel&&e.place&&e.status==='accepted')||EV.find(e=>e.date===sel&&e.place);
