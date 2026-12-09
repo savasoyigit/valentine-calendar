@@ -11,6 +11,7 @@ yerine "available: false" döner; arayüz o zaman satırı gizler.
 """
 import json
 import os
+import re
 import threading
 import time
 from datetime import date as Day, timedelta
@@ -60,6 +61,32 @@ def parse_day(value):
         raise HTTPException(400, "Tarih YYYY-AA-GG biçiminde olmalı.")
 
 
+# OSM'deki adlar kısaltmasız: "Camekan Sk." → "Camekan Sokağı"
+ABBREVIATIONS = (
+    (r"\b(sk|sok)\.?(?=\s|,|/|$)", "Sokağı"), (r"\b(cd|cad)\.?(?=\s|,|/|$)", "Caddesi"),
+    (r"\b(mah|mh)\.?(?=\s|,|/|$)", "Mahallesi"), (r"\b(blv|bulv)\.?(?=\s|,|/|$)", "Bulvarı"),
+)
+
+
+def candidates(query, limit=4):
+    """Adresin bulunması kolaylaşan sadeleştirmeleri: önce tamamı, sonra
+    "No:1/d" gibi kapı numaraları atılıp "Beyoğlu/İstanbul" virgüle çevrilmiş
+    hali, ardından baştan birer parça düşürülerek semt ve şehre kadar."""
+    out = [query.strip()]
+    cleaned = re.sub(r"\b(no|daire|d|kat|k)\s*[:.]\s*[\w/-]+", ",", query, flags=re.I)
+    for short, full in ABBREVIATIONS:
+        cleaned = re.sub(short, full, cleaned, flags=re.I)
+    parts = [p.strip(" .") for p in re.split(r"[,/]", cleaned) if p.strip(" .")]
+    for i in range(len(parts) - 1):
+        out.append(", ".join(parts[i:]))
+    seen, result = set(), []
+    for q in out:
+        if q and q.lower() not in seen:
+            seen.add(q.lower())
+            result.append(q)
+    return result[:limit]
+
+
 def register(app, core):
     with core.db() as c:
         c.execute("""
@@ -99,10 +126,11 @@ def register(app, core):
             row = c.execute("select lat, lon from weather_geocache where query=?", (key,)).fetchone()
         if row:
             return (row["lat"], row["lon"]) if row["lat"] is not None else None
-        found = nominatim(query)
-        if not found and "," in query:
-            # "Cadde No:5, Kadıköy, İstanbul" bulunamazsa semt ve şehirle dene
-            found = nominatim(",".join(query.split(",")[-2:]).strip())
+        found = None
+        for candidate in candidates(query):
+            found = nominatim(candidate)
+            if found:
+                break
         with core.db() as c:
             c.execute("insert or replace into weather_geocache(query, lat, lon) values(?,?,?)",
                       (key, *(found or (None, None))))

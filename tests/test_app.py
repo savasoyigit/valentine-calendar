@@ -725,3 +725,14 @@ def test_weather(env, monkeypatch):
     monkeypatch.setattr(weather, "_get_json", broken)
     w = get(4, "Hiç Sorulmamış Yer")
     assert w["available"] is False and w["reason"] == "unavailable"
+
+
+def test_weather_address_candidates():
+    weather = sys.modules["weather_api"]
+    assert weather.candidates("Bereketzade, Camekan Sk. No:1/d Beyoğlu/İstanbul") == [
+        "Bereketzade, Camekan Sk. No:1/d Beyoğlu/İstanbul",
+        "Bereketzade, Camekan Sokağı, Beyoğlu, İstanbul",
+        "Camekan Sokağı, Beyoğlu, İstanbul",
+        "Beyoğlu, İstanbul",
+    ]
+    assert weather.candidates("Moda, Kadıköy") == ["Moda, Kadıköy"]
