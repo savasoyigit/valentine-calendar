@@ -10,7 +10,9 @@ import stat
 import struct
 import sys
 import zlib
+from datetime import date, timedelta
 from pathlib import Path
+from urllib.error import URLError
 
 import pytest
 from fastapi.testclient import TestClient
@@ -663,3 +665,74 @@ def test_special_day_themes_and_icons(env):
         assert len(set(seen.values())) == 3                               # her temanın ikonu farklı
     finally:
         core.current_theme = original
+
+
+def test_weather(env, monkeypatch):
+    weather = sys.modules["weather_api"]
+    c = env["client"]
+    c.cookies.clear()
+    assert c.get("/api/weather", params={"date": date.today().isoformat()}).status_code == 401
+    login_as(c, "ada", "yeni-parola-1")
+    today = date.today()
+    calls = []
+
+    def fake(url, params):
+        calls.append((url, dict(params)))
+        if url == weather.GEOCODE_URL:
+            return [{"lat": "40.98", "lon": "29.03"}] if "Kadıköy" in params["q"] else []
+        days = [(today + timedelta(days=i)).isoformat() for i in range(16)]
+        return {"daily": {"time": days, "weather_code": [61] * 16,
+                          "temperature_2m_max": [14.6] * 16, "temperature_2m_min": [7.2] * 16,
+                          "precipitation_probability_max": [80] * 16}}
+
+    monkeypatch.setattr(weather, "_get_json", fake)
+    monkeypatch.setattr(weather.time, "sleep", lambda s: None)
+    get = lambda days, place="": c.get("/api/weather", params={
+        "date": (today + timedelta(days=days)).isoformat(), "place": place}).json()
+
+    assert c.get("/api/weather", params={"date": "31-12-2026"}).status_code == 400
+    assert get(-1) == {**get(-1), "available": False, "reason": "past"}
+    far = get(20)
+    assert far["available"] is False and far["reason"] == "too_far" and far["opens_in"] == 5
+
+    # Mekan yoksa varsayılan şehir; adres çözümlemeye gerek yok
+    w = get(2)
+    assert w["available"] and not w["tentative"]
+    assert w["location"] == {"label": "İstanbul", "matched": True, "asked": ""}
+    assert (w["max"], w["min"], w["precip"], w["icon"], w["text"]) == (14.6, 7.2, 80, "🌧️", "Hafif yağmur")
+    assert not [u for u, _ in calls if u == weather.GEOCODE_URL]
+
+    # Mekanlar'daki kayıtlı mekan adresiyle bulunur; 7 günden sonrası kesinleşmemiş sayılır
+    c.post("/api/places", json={"name": "Hava Kafe", "address": "Rıhtım, Kadıköy", "status": "wishlist"})
+    w = get(10, "hava kafe")
+    assert w["available"] and w["tentative"] and w["location"]["label"] == "Hava Kafe"
+    assert w["location"]["matched"]
+    assert [p["q"] for u, p in calls if u == weather.GEOCODE_URL] == ["Rıhtım, Kadıköy"]
+
+    # Koordinat ve tahmin önbellekte: ikinci istek dışarı çıkmaz
+    before = len(calls)
+    get(11, "Hava Kafe")
+    assert len(calls) == before
+
+    # Bulunamayan mekan: varsayılan şehir gösterilir, bulunamadığı belirtilir
+    w = get(3, "Bilinmeyen Yer")
+    assert w["available"] and w["location"] == {"label": "İstanbul", "matched": False, "asked": "Bilinmeyen Yer"}
+
+    # Dış servis çökerse hata yerine "yok" döner
+    def broken(url, params):
+        raise URLError("ağ yok")
+
+    monkeypatch.setattr(weather, "_get_json", broken)
+    w = get(4, "Hiç Sorulmamış Yer")
+    assert w["available"] is False and w["reason"] == "unavailable"
+
+
+def test_weather_address_candidates():
+    weather = sys.modules["weather_api"]
+    assert weather.candidates("Bereketzade, Camekan Sk. No:1/d Beyoğlu/İstanbul") == [
+        "Bereketzade, Camekan Sk. No:1/d Beyoğlu/İstanbul",
+        "Bereketzade, Camekan Sokağı, Beyoğlu, İstanbul",
+        "Camekan Sokağı, Beyoğlu, İstanbul",
+        "Beyoğlu, İstanbul",
+    ]
+    assert weather.candidates("Moda, Kadıköy") == ["Moda, Kadıköy"]
