@@ -19,7 +19,7 @@
 <link rel="icon" href="/icons/favicon-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
 <title>Aşkımız</title>
 <link rel="manifest" href="/manifest.json">
 
@@ -1933,6 +1933,71 @@ button,[role="button"],.tabs button{touch-action:manipulation;-webkit-user-selec
 /* İzlenecekler: dar kartta "Durumu değiştir" kendi satırında, düzenle/sil altında yan yana */
 #tab-watchlist .watch-actions{flex-wrap:wrap}
 #tab-watchlist .watch-actions button:first-child{flex:1 1 100%}
+
+/* ================= Görsel iyileştirmeler (v2) =================
+   Mevcut kuralları silmeden üstüne yazar; özel gün temalarıyla (THEMED) uyumludur. */
+.ui-ico{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+/* 1) Kart hiyerarşisi: odak kartlar zengin, standart kartlar sakin */
+html body .tab .card, html body .tab .note-card, html body .tab .wish-card, html body .tab .watch-card,
+html body .tab .special-card, html body .tab .instant-card, html body .tab .memory-card, html body .tab .event-card,
+html body .tab .notification-card, html body .tab .shared-note-card, html body .tab .shopping-list-panel,
+html body .tab .shopping-item-card, html body .tab .quick-grid button, html body .pl-card{
+  background:linear-gradient(165deg,rgba(62,30,47,.95),rgba(36,17,28,.97));
+  border-color:rgba(255,207,183,.13);
+  box-shadow:0 6px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,241,236,.05)}
+html body .tab .card .stat, html body #summary .stat, html body .tab .stat{
+  background:rgba(255,241,236,.045)!important;border-color:rgba(255,207,183,.12)!important;box-shadow:none!important}
+html body .hero{
+  background:radial-gradient(circle at 88% 10%,rgba(255,179,138,.24),transparent 42%),linear-gradient(135deg,#7d2652 0%,#5a1b3c 55%,#3a172b 100%);
+  border:1px solid rgba(255,179,138,.28);box-shadow:0 14px 34px rgba(40,6,22,.5)}
+html body .love-counter{
+  background:radial-gradient(circle at 10% 0%,rgba(255,179,138,.2),transparent 45%),linear-gradient(135deg,#7d2652 0%,#5a1b3c 55%,#3a172b 100%);
+  border-color:rgba(255,179,138,.3);box-shadow:0 14px 34px rgba(40,6,22,.5)}
+/* 2) Başlıklarda zarif serif (gövde ve formlar Montserrat kalır) */
+.hero-title,.hero-num,.love-counter h2,.section-title h1,#login .lcard h1,.pl-pick h2,.theme-banner h2{
+  font-family:"Playfair Display",Georgia,"Times New Roman",serif!important;letter-spacing:0!important}
+.hero-title,.section-title h1,.love-counter h2{font-weight:700!important}
+/* 5) Giriş ekranı */
+#login .lcard{max-width:340px;padding:30px 22px 24px;border-radius:26px;
+  background:linear-gradient(165deg,rgba(70,31,52,.8),rgba(34,15,26,.88));border:1px solid rgba(255,207,183,.16);
+  box-shadow:0 24px 60px rgba(0,0,0,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#login .login-heart{font-size:0;line-height:0}
+#login .login-heart img{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 0 20px rgba(255,80,200,.45))}
+#login .lcard h1{margin:4px 0 2px}
+#login .login-sub{margin:0 0 20px;color:var(--mute);font-size:.88rem}
+#login .lcard input{text-align:left!important;font-size:.98rem!important;letter-spacing:normal!important}
+/* 3-4) Yan menü: SVG ikonlar, gruplar, aktif öğe vurgusu */
+#sidebarNav .nav-group{padding:14px 14px 4px;font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+#sidebarNav .nav-brand{display:flex!important;align-items:center;gap:12px;width:100%;min-height:auto;margin:2px 0 6px;padding:8px 10px 16px!important;
+  border:0!important;border-bottom:1px solid rgba(255,207,183,.12)!important;border-radius:0!important;background:none!important;text-align:left;cursor:pointer;color:var(--ink)!important}
+#sidebarNav .nav-brand img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(255,80,200,.35))}
+#sidebarNav .nav-brand b{display:block;font:800 1.25rem/1.1 var(--sans);letter-spacing:-.03em;color:#fff1ec}
+#sidebarNav .nav-brand small{display:block;margin-top:3px;font-size:.74rem;color:var(--mute)}
+#sidebarNav .nav-brand::before,#sidebarNav .nav-brand::after{display:none!important}
+#sidebarNav button{position:relative}
+#sidebarNav button .ui-ico{opacity:.85}
+#sidebarNav button.active::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--apricot)}
+.notification-btn .ui-ico{width:19px;height:19px}
+/* 4) Mobil alt gezinme çubuğu */
+.mobile-bottom-nav{display:none}
+@media(max-width:560px){
+  .mobile-bottom-nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:28;
+    display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px;border-radius:22px;
+    background:rgba(30,14,24,.84);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);
+    border:1px solid rgba(255,207,183,.16);box-shadow:0 12px 30px rgba(0,0,0,.45)}
+  .mobile-bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;
+    color:rgba(255,241,236,.6);font:600 .66rem var(--sans);padding:7px 2px;border-radius:16px;transition:background .2s,color .2s}
+  .mobile-bottom-nav button .ui-ico{width:22px;height:22px}
+  .mobile-bottom-nav button.active{color:#fff1ec;background:linear-gradient(135deg,rgba(217,70,111,.38),rgba(255,179,138,.18))}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+  .plain-toast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
+}
+.mobile-bottom-nav[hidden]{display:none!important}
+/* 7) Mektuplar: balmumu mühür, kâğıt dokusu */
+html body .lt-seal{width:46px;height:46px;flex:none;display:grid;place-items:center;font-size:1.15rem;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#d9475b,#8e1627 70%);
+  box-shadow:inset 0 -3px 6px rgba(0,0,0,.35),inset 0 2px 3px rgba(255,255,255,.25),0 4px 10px rgba(0,0,0,.35)}
+html body .lt-paper{box-shadow:inset 0 0 0 1px rgba(120,60,40,.12),inset 0 10px 30px rgba(160,110,70,.1)}
 </style>
 
 
@@ -1946,8 +2011,9 @@ button,[role="button"],.tabs button{touch-action:manipulation;-webkit-user-selec
 
 <div id="login">
   <div class="lcard">
-    <div class="login-heart">💕</div>
+    <div class="login-heart"><img src="/icons/logo.png" alt=""></div>
     <h1>Aşkımız</h1>
+    <p class="login-sub">ikimizin küçük dünyası</p>
     <input id="username" type="text" placeholder="Kullanıcı adı" autocomplete="username" aria-label="Kullanıcı adı" required>
     <input id="password" type="password" placeholder="Şifre" autocomplete="current-password" aria-label="Şifre" required>
     <button class="btn" onclick="login()">Giriş yap</button>
@@ -7041,6 +7107,7 @@ window.THEME_CELEBRATE={
       top.appendChild(lights);
     }
     const fav=document.querySelector('link[rel="icon"]'); if(fav) fav.href=T.fav;
+    document.querySelectorAll('.login-heart img, .nav-brand img').forEach(i=>{ i.src=T.logo; });
     const heart=document.querySelector('.brand-heart');
     if(heart){ const im=heart.querySelector('img'); if(im) im.src=T.logo; else heart.innerHTML=`<img class="brand-theme" src="${T.logo}" alt="">`; }
   }
@@ -7085,6 +7152,79 @@ window.THEME_CELEBRATE={
 
   function init(){ decorateHeader(); banner(); settingsToggle(); decorate(); startFx(); }
   document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();
+})();
+</script>
+<script>
+const UI_ICONS={
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',
+  calendar:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>',
+  notes:'<path d="M5 3h10l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M8 12h8M8 16h6"/>',
+  shopping:'<path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>',
+  wishlist:'<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12.5h18"/><path d="M12 8C9.5 8 7.5 6.8 7.5 5.2 7.5 3.9 8.6 3 9.8 3 11.6 3 12 5.6 12 8zm0 0c2.5 0 4.5-1.2 4.5-2.8C16.5 3.9 15.4 3 14.2 3 12.4 3 12 5.6 12 8z"/>',
+  specialdays:'<path d="M12 20.5S3.5 15.4 3.5 9.3A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 8.5 2.1c0 6.1-8.5 11.2-8.5 11.2z"/>',
+  watchlist:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m10 9.5 5 2.5-5 2.5z"/>',
+  places:'<path d="M12 21s-7-6.3-7-11.5a7 7 0 0 1 14 0C19 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  instantphoto:'<path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/>',
+  letters:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.8 6 8.2 6.5L20.2 6"/>',
+  memories:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="m21 15.5-5-5-9 9.5"/>',
+  notifications:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+  more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>'
+};
+function uiIcon(name,cls=''){
+  return `<svg class="ui-ico ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${UI_ICONS[name]||''}</svg>`;
+}
+
+/* ===== Arayüz: SVG ikonlar, mobil alt gezinme, yan menü grupları ===== */
+(function(){
+  const nav=document.getElementById('sidebarNav');
+  if(nav){
+    const groups=[['Günlük',['home','calendar','notes','shopping']],
+                  ['Birlikte',['wishlist','watchlist','places','instantphoto','letters']],
+                  ['Anılar',['specialdays','memories']]];
+    const btns={};
+    nav.querySelectorAll('button[data-tab]').forEach(b=>{
+      btns[b.dataset.tab]=b;
+      [...b.childNodes].forEach(n=>{ if(n.nodeType===3&&n.textContent.trim()) n.remove(); });   // emojiyi kaldır
+      b.insertAdjacentHTML('afterbegin',uiIcon(b.dataset.tab));
+    });
+    groups.forEach(([label,tabs])=>{
+      const h=document.createElement('div'); h.className='nav-group'; h.textContent=label; nav.appendChild(h);
+      tabs.forEach(t=>{ if(btns[t]) nav.appendChild(btns[t]); });
+    });
+    Object.keys(btns).forEach(t=>{ if(!groups.some(g=>g[1].includes(t))) nav.appendChild(btns[t]); });  // yeni sekmeler en sona
+    // Menünün üstünde site adı ve (temaya göre değişen) logo
+    const logoSrc=(document.querySelector('.brand-heart img')||{}).src||'/icons/logo.png';
+    const brand=document.createElement('button');
+    brand.type='button'; brand.className='nav-brand'; brand.setAttribute('aria-label','Ana sayfaya dön');
+    brand.innerHTML=`<img src="${logoSrc}" alt=""><span><b>Aşkımız</b><small>ikimizin küçük dünyası</small></span>`;
+    brand.onclick=()=>showTab('home');
+    nav.prepend(brand);
+  }
+  const bell=document.querySelector('#notificationBtn > span[aria-hidden]');
+  if(bell) bell.outerHTML=uiIcon('notifications');
+
+  const items=[['home','Ana Sayfa'],['calendar','Takvim'],['notes','Notlar'],['shopping','Liste']];
+  const bar=document.createElement('nav');
+  bar.className='mobile-bottom-nav'; bar.setAttribute('aria-label','Hızlı gezinme');
+  bar.innerHTML=items.map(([t,l])=>`<button type="button" data-tab="${t}" onclick="showTab('${t}')">${uiIcon(t)}<span>${l}</span></button>`).join('')
+    +`<button type="button" data-more onclick="toggleSidebar()">${uiIcon('menu')}<span>Menü</span></button>`;
+  document.body.appendChild(bar);
+  function sync(tab){
+    const known=items.some(i=>i[0]===tab);
+    bar.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab?b.dataset.tab===tab:!known));
+  }
+  if(typeof window.showTab==='function'){
+    const orig=window.showTab;
+    window.showTab=function(tab){ const r=orig.apply(this,arguments); sync(tab); return r; };
+  }
+  const act=document.querySelector('.tab.active'); sync(act?act.id.replace('tab-',''):'home');
+  // Giriş ekranı açıkken alt çubuk görünmesin
+  const login=document.getElementById('login');
+  const vis=()=>{ bar.hidden=!!login&&getComputedStyle(login).display!=='none'; };
+  if(login) new MutationObserver(vis).observe(login,{attributes:true,attributeFilter:['style','class']});
+  vis();
 })();
 </script>
 </body>
