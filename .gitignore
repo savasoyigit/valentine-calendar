@@ -22,3 +22,6 @@ venv/
 
 # Sistem
 .DS_Store
+
+# Claude yerel proje notları (repoya girmez)
+CLAUDE.md
